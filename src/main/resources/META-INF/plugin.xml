@@ -7,20 +7,18 @@
     <depends>com.intellij.modules.platform</depends>
 
     <actions>
-        <group id="dev.mateuszszafarz.intellijcontext.ContextCopyGroup"
-               text="Context Copy"
-               popup="true">
-            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        <action id="dev.mateuszszafarz.intellijcontext.CopyPathWithLines"
+                class="dev.mateuszszafarz.intellijcontext.CopyPathWithLinesAction"
+                text="Copy Path with Line Range"
+                description="Copy absolute file path with selected line range">
+            <add-to-group group-id="CopyReferencePopupGroup"/>
+        </action>
 
-            <action id="dev.mateuszszafarz.intellijcontext.CopyPathWithLines"
-                    class="dev.mateuszszafarz.intellijcontext.CopyPathWithLinesAction"
-                    text="Copy Path with Line Range"
-                    description="Copy absolute file path with selected line range"/>
-
-            <action id="dev.mateuszszafarz.intellijcontext.CopyPathWithSelection"
-                    class="dev.mateuszszafarz.intellijcontext.CopyPathWithSelectionAction"
-                    text="Copy Path with Selection"
-                    description="Copy absolute file path with quoted selected text"/>
-        </group>
+        <action id="dev.mateuszszafarz.intellijcontext.CopyPathWithSelection"
+                class="dev.mateuszszafarz.intellijcontext.CopyPathWithSelectionAction"
+                text="Copy Path with Selection"
+                description="Copy absolute file path with quoted selected text">
+            <add-to-group group-id="CopyReferencePopupGroup"/>
+        </action>
     </actions>
 </idea-plugin>
