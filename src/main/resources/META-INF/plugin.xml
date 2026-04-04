@@ -11,14 +11,14 @@
                 class="dev.mateuszszafarz.intellijcontext.CopyPathWithLinesAction"
                 text="Copy Path with Line Range"
                 description="Copy absolute file path with selected line range">
-            <add-to-group group-id="CopyReferencePopupGroup"/>
+            <add-to-group group-id="Copy.Paste.Special"/>
         </action>
 
         <action id="dev.mateuszszafarz.intellijcontext.CopyPathWithSelection"
                 class="dev.mateuszszafarz.intellijcontext.CopyPathWithSelectionAction"
                 text="Copy Path with Selection"
                 description="Copy absolute file path with quoted selected text">
-            <add-to-group group-id="CopyReferencePopupGroup"/>
+            <add-to-group group-id="Copy.Paste.Special"/>
         </action>
     </actions>
 </idea-plugin>

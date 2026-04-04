@@ -73,7 +73,7 @@ const result = someFunction();
 ## Action Registration
 
 Both actions should be:
-- Available in the **Editor Context Menu** (right-click menu) inside the existing **"Copy / Paste Special"** submenu (`CopyReferencePopupGroup`), alongside built-in actions like "Copy Path/Reference" and "Copy Relative Path"
+- Available in the **Editor Context Menu** (right-click menu) inside the existing **"Copy / Paste Special"** submenu (`Copy.Paste.Special`), alongside built-in actions like "Copy Path/Reference" and "Copy Relative Path"
 - Assignable to keyboard shortcuts via IntelliJ's Keymap settings
 - Always enabled when a file is open in the editor
 
