@@ -33,14 +33,11 @@ intellijPlatform {
     }
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
 tasks {
-    withType<JavaCompile> {
-        sourceCompatibility = "21"
-        targetCompatibility = "21"
-    }
-    withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-        kotlinOptions.jvmTarget = "21"
-    }
     test {
         useJUnitPlatform()
     }
