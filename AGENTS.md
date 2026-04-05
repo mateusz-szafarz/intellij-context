@@ -8,9 +8,9 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 
 ## Tech Stack
 
-- **Language**: Kotlin (the developer is learning Kotlin — coming from strong Java/Spring background)
+- **Language**: Kotlin
 - **Build system**: Gradle with Kotlin DSL, using IntelliJ Platform Gradle Plugin
-- **Target**: IntelliJ Platform 2025.2+ (sinceBuild 252, Java 21)
+- **Target**: IntelliJ Platform 2025.1+ (sinceBuild 251, Java 21)
 - **Testing**: JUnit 5 + IntelliJ test framework
 
 ## Key Documents
@@ -19,7 +19,7 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 
 ## Development Guidelines
 
-- Write idiomatic Kotlin — this is a Kotlin learning exercise. Do not fall back to Java patterns.
+- Write idiomatic Kotlin, do not fall back to Java patterns.
 - Keep the codebase minimal. Two actions, one plugin.xml, minimal supporting code. No premature abstractions.
 - Use IntelliJ Platform APIs correctly — refer to the official IntelliJ Platform SDK docs via Context7 MCP when unsure about API usage.
 - All code and comments in English.

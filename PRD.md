@@ -6,7 +6,7 @@ An IntelliJ IDEA plugin that provides two editor actions for copying file contex
 
 **Plugin ID**: `dev.mateuszszafarz.intellij-context`
 **Language**: Kotlin
-**Target Platform**: IntelliJ Platform (2025.2+, sinceBuild 252)
+**Target Platform**: IntelliJ Platform (2025.1+, sinceBuild 251)
 
 ## Problem
 
