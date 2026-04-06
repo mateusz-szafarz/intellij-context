@@ -54,20 +54,18 @@ No selection (same as Action 1):
 
 Multi-line selection:
 ```
-/absolute/path/to/file.kt:22-48
-<file-selection>
+<file-excerpt path="/absolute/path/to/file.kt:22-48">
 const result = someFunction()
   .map(transform)
   .filter(isValid);
-</file-selection>
+</file-excerpt>
 ```
 
 Single-line selection:
 ```
-/absolute/path/to/file.kt:22
-<file-selection>
+<file-excerpt path="/absolute/path/to/file.kt:22">
 const result = someFunction();
-</file-selection>
+</file-excerpt>
 ```
 
 ## Action Registration

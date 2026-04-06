@@ -43,10 +43,9 @@ class ContextFormatterTest {
                 "/src/main/App.kt", 22, 22, "val x = 1"
             )
             val expected = """
-                /src/main/App.kt:22
-                <file-selection>
+                <file-excerpt path="/src/main/App.kt:22">
                 val x = 1
-                </file-selection>
+                </file-excerpt>
             """.trimIndent()
             assertEquals(expected, result)
         }
@@ -58,12 +57,11 @@ class ContextFormatterTest {
                 "/src/main/App.kt", 22, 24, selectedText
             )
             val expected = """
-                /src/main/App.kt:22-24
-                <file-selection>
+                <file-excerpt path="/src/main/App.kt:22-24">
                 val result = someFunction()
                   .map(transform)
                   .filter(isValid)
-                </file-selection>
+                </file-excerpt>
             """.trimIndent()
             assertEquals(expected, result)
         }

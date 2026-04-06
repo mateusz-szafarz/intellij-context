@@ -16,6 +16,6 @@ object ContextFormatter {
     ): String {
         val pathWithLines = formatPathWithLines(path, startLine, endLine)
         if (selectedText == null) return pathWithLines
-        return "$pathWithLines\n<file-selection>\n$selectedText\n</file-selection>"
+        return "<file-excerpt path=\"$pathWithLines\">\n$selectedText\n</file-excerpt>"
     }
 }

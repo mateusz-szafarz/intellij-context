@@ -24,12 +24,11 @@ Copies the absolute file path with line range and the selected text content.
 | With selection | See below |
 
 ```
-/absolute/path/to/File.kt:22-48
-<file-selection>
+<file-excerpt path="/absolute/path/to/File.kt:22-48">
 val result = someFunction()
     .map(transform)
     .filter(isValid)
-</file-selection>
+</file-excerpt>
 ```
 
 ## Usage
