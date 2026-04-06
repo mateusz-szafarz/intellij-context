@@ -69,6 +69,10 @@ To run a sandboxed IDE instance with the plugin installed:
 2. In your IDE: **Settings > Plugins > Gear icon > Install Plugin from Disk...**
 3. Select the ZIP file and restart the IDE.
 
+## Alternatives
+
+- **[Copy Selection Context](https://plugins.jetbrains.com/plugin/30262-copy-selection-context)** — a more feature-rich JetBrains Marketplace plugin with template-based formatting, copy history, and GitHub/GitLab permalink support. Context Copy is a lightweight alternative focused on two quick actions with no configuration needed.
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
