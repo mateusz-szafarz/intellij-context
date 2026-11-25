@@ -37,7 +37,8 @@ Both actions also work in the Markdown preview. Text selected in the rendered pr
 
 - the excerpt is the Markdown source of the selection, character-precise (`with **bold** and [a link](https://example.com)`);
 - a selection that covers a whole element or crosses its boundary keeps the element's markup (`**bold**`, `# Title`), a selection inside one element does not (`bold`, `Title`);
-- text that does not appear verbatim in the source (HTML entities such as `&amp;`, formulas, diagrams) is mapped to the boundaries of the enclosing element.
+- text that does not appear verbatim in the source (HTML entities such as `&amp;`, formulas, diagrams) is mapped to the nearest text that does, at worst to the boundaries of the enclosing element;
+- with no selection, or when the preview does not answer within 2 seconds, only the path is copied.
 
 ## Usage
 
@@ -50,7 +51,7 @@ Custom keyboard shortcuts can be assigned via **Settings > Keymap** — search f
 
 ## Compatibility
 
-**Supported IDEs:** All JetBrains IDEs — IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, PhpStorm, RubyMine, Rider, DataGrip, RustRover, Android Studio.
+**Supported IDEs:** JetBrains IDEs based on IntelliJ Platform 2026.2 or newer — IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, PhpStorm, RubyMine, Rider, DataGrip, RustRover, Android Studio.
 
 **Minimum version:** 2026.2
 
@@ -72,7 +73,7 @@ By default the build downloads IntelliJ IDEA 2026.2.1 to compile against. To bui
 ./gradlew buildPlugin -PlocalIdePath=/path/to/intellij-idea
 ```
 
-To run a sandboxed IDE instance with the plugin installed:
+To run a sandboxed IDE instance with the plugin installed (`-PlocalIdePath` works here too):
 
 ```bash
 ./gradlew runIde
