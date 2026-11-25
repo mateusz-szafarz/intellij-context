@@ -1,4 +1,6 @@
-// Reads the selection of the Markdown preview and posts it to the IDE through the preview's message pipe.
+// Answers selection requests of the IDE in the Markdown preview. Loaded into every preview page by
+// ReadSelectionPreviewExtension. The IDE (MarkdownPreviewSelectionReader) sends "intellij-context/read-selection"
+// through the preview's message pipe with a reply tag as data; the script posts the selection under that tag.
 //
 // The preview marks rendered elements with the source range they come from (attribute named by the
 // "markdown-position-attribute-name" meta tag, value "from..to"). Each end of the selection is described by:
@@ -6,21 +8,24 @@
 //   - the text rendered inside that range, and the position of the selection end within that text.
 // The IDE maps this back to a source offset (PreviewSelectionMapper). Message format: see PreviewSelectionMapper.parse.
 (() => {
-  const tag = "%TAG%";
   const pipe = window.__IntelliJTools && window.__IntelliJTools.messagePipe;
   if (!pipe) return;
 
-  const meta = document.querySelector('meta[name="markdown-position-attribute-name"]');
-  const attribute = meta ? meta.content : "md-src-pos";
+  let attribute = "md-src-pos";
 
-  try {
-    pipe.post(tag, readSelection());
-  } catch (error) {
-    console.error(error);
-    pipe.post(tag, "");
-  }
+  pipe.subscribe("intellij-context/read-selection", replyTag => {
+    let message = "";
+    try {
+      message = readSelection();
+    } catch (error) {
+      console.error(error);
+    }
+    pipe.post(replyTag, message);
+  });
 
   function readSelection() {
+    const meta = document.querySelector('meta[name="markdown-position-attribute-name"]');
+    if (meta) attribute = meta.content;
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return "";
     const range = selection.getRangeAt(0);

@@ -52,13 +52,13 @@ Custom keyboard shortcuts can be assigned via **Settings > Keymap** — search f
 
 **Supported IDEs:** All JetBrains IDEs — IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, PhpStorm, RubyMine, Rider, DataGrip, RustRover, Android Studio.
 
-**Minimum version:** 2025.1
+**Minimum version:** 2026.2
 
 The plugin requires only `com.intellij.modules.platform`, so it works across the entire JetBrains product line. Markdown preview support is an optional dependency on the bundled Markdown plugin; without it, the actions work in editors only.
 
 ## Building from source
 
-**Prerequisites:** JDK 21+
+**Prerequisites:** JDK 25
 
 ```bash
 ./gradlew buildPlugin
@@ -66,7 +66,7 @@ The plugin requires only `com.intellij.modules.platform`, so it works across the
 
 The plugin ZIP will be in `build/distributions/`.
 
-By default the build downloads IntelliJ IDEA 2025.1.1 to compile against. To build against an IDE that is already installed instead (no download), pass its installation directory:
+By default the build downloads IntelliJ IDEA 2026.2.1 to compile against. To build against an IDE that is already installed instead (no download), pass its installation directory:
 
 ```bash
 ./gradlew buildPlugin -PlocalIdePath=/path/to/intellij-idea

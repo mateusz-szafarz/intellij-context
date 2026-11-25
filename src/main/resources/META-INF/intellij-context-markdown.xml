@@ -4,4 +4,8 @@
                 serviceInterface="dev.mateuszszafarz.intellijcontext.PreviewSelectionReader"
                 serviceImplementation="dev.mateuszszafarz.intellijcontext.markdown.MarkdownPreviewSelectionReader"/>
     </extensions>
+    <extensions defaultExtensionNs="org.intellij.markdown">
+        <browserPreviewExtensionProvider
+                implementation="dev.mateuszszafarz.intellijcontext.markdown.ReadSelectionPreviewExtension$Provider"/>
+    </extensions>
 </idea-plugin>

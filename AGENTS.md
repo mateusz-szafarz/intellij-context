@@ -10,7 +10,7 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 
 - **Language**: Kotlin
 - **Build system**: Gradle with Kotlin DSL, using IntelliJ Platform Gradle Plugin
-- **Target**: IntelliJ Platform 2025.1+ (sinceBuild 251, Java 21, Kotlin API version 2.1 — the stdlib bundled with 2025.1)
+- **Target**: IntelliJ Platform 2026.2+ (sinceBuild 262, Java 25). The plugin is for personal use; do not lower the target to support older IDEs.
 - **Testing**: JUnit 5 unit tests of pure logic (no IntelliJ test framework, no IDE download)
 
 ## Key Documents
@@ -21,7 +21,7 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 
 - Write idiomatic Kotlin, do not fall back to Java patterns.
 - Keep the codebase minimal. Two actions, one plugin.xml (plus the optional-dependency descriptor `intellij-context-markdown.xml` for the Markdown preview), minimal supporting code. No premature abstractions.
-- Markdown preview support lives in the `markdown` package and is loaded only with the Markdown plugin. Keep the mapping logic in `PreviewSelectionMapper` (pure, unit-tested); `read-selection.js` only reports raw positions.
+- Markdown preview support lives in the `markdown` package and is loaded only with the Markdown plugin. Keep the mapping logic in `PreviewSelectionMapper` (pure, unit-tested); `read-selection.js` only reports raw positions. The script is added through the Markdown plugin's `browserPreviewExtensionProvider` extension point and talks to the IDE only over the preview's `BrowserPipe` — no reflection, no direct JCEF calls.
 - Use IntelliJ Platform APIs correctly — refer to the official IntelliJ Platform SDK docs via Context7 MCP when unsure about API usage.
 - All code and comments in English.
 - Line numbers in output are 1-based (matching IDE display).

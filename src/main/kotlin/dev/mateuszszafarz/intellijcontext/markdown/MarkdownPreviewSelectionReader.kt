@@ -4,19 +4,23 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.PlatformCoreDataKeys
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.editor.Document
 import com.intellij.openapi.fileEditor.TextEditorWithPreview
+import com.intellij.util.concurrency.AppExecutorUtil
 import dev.mateuszszafarz.intellijcontext.EditorSelection
 import dev.mateuszszafarz.intellijcontext.PreviewSelectionReader
 import org.intellij.plugins.markdown.ui.preview.BrowserPipe
 import org.intellij.plugins.markdown.ui.preview.MarkdownEditorWithPreview
-import org.intellij.plugins.markdown.ui.preview.MarkdownHtmlPanel
 import org.intellij.plugins.markdown.ui.preview.MarkdownPreviewFileEditor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import javax.swing.SwingUtilities
 
 /**
- * Reads the selection from the Markdown preview: runs `read-selection.js` in the preview browser and maps the reported
- * position back to the Markdown source with [PreviewSelectionMapper].
+ * Reads the selection from the Markdown preview: asks `read-selection.js` (added to the preview by
+ * [ReadSelectionPreviewExtension]) through the preview's message pipe and maps the answer back to the Markdown source
+ * with [PreviewSelectionMapper].
  */
 class MarkdownPreviewSelectionReader : PreviewSelectionReader {
 
@@ -31,31 +35,22 @@ class MarkdownPreviewSelectionReader : PreviewSelectionReader {
         if (!isPreviewFocused(e, splitEditor, preview)) return false
 
         val path = preview.file.path
-        val panel = preview.getUserData(MarkdownPreviewFileEditor.PREVIEW_BROWSER)?.get()
-        val pipe = panel?.browserPipe
-        if (panel == null || pipe == null) {
+        val pipe = preview.getUserData(MarkdownPreviewFileEditor.PREVIEW_BROWSER)?.get()?.browserPipe
+        if (pipe == null) {
             onResult(path, null)
             return true
         }
 
-        val document = splitEditor.editor.document
-        val tag = "$MESSAGE_TAG_PREFIX${requests.incrementAndGet()}"
-        val handler = object : BrowserPipe.Handler {
-            override fun processMessageReceived(data: String): Boolean {
-                // Called from the browser thread while the pipe iterates its subscribers: unsubscribe later, on the EDT.
-                ApplicationManager.getApplication().invokeLater {
-                    pipe.removeSubscription(tag, this)
-                    // An immutable snapshot of the text: readable without a read action.
-                    onResult(path, PreviewSelectionMapper.selection(document.immutableCharSequence, data))
-                }
-                return true
-            }
+        val request = SelectionRequest(pipe, "$REPLY_TAG_PREFIX${requests.incrementAndGet()}", splitEditor.editor.document) {
+            onResult(path, it)
         }
-        pipe.subscribe(tag, handler)
-        if (!executeJavaScript(panel, script.replace("%TAG%", tag))) {
-            pipe.removeSubscription(tag, handler)
-            onResult(path, null)
-        }
+        pipe.subscribe(request.replyTag, request)
+        pipe.send(ReadSelectionPreviewExtension.READ_SELECTION_REQUEST, request.replyTag)
+        AppExecutorUtil.getAppScheduledExecutorService().schedule(
+            { ApplicationManager.getApplication().invokeLater { request.complete(null) } },
+            REPLY_TIMEOUT_SECONDS,
+            TimeUnit.SECONDS,
+        )
         return true
     }
 
@@ -72,28 +67,36 @@ class MarkdownPreviewSelectionReader : PreviewSelectionReader {
         else -> false
     }
 
-    /**
-     * Runs [javaScript] in the preview browser. The browser is reached reflectively: JCEF is part of the platform in
-     * 2025.1 but a separate plugin (`com.intellij.modules.jcef`) in 2026.2, so a compile-time reference would need a
-     * dependency that differs between the supported IDE versions.
-     */
-    private fun executeJavaScript(panel: MarkdownHtmlPanel, javaScript: String): Boolean = try {
-        val browser = panel.javaClass.getMethod("getCefBrowser").invoke(panel)
-        val browserClass = Class.forName("org.cef.browser.CefBrowser", false, panel.javaClass.classLoader)
-        browserClass.getMethod("executeJavaScript", String::class.java, String::class.java, Int::class.javaPrimitiveType)
-            .invoke(browser, javaScript, "", 0)
-        true
-    } catch (ex: Exception) {
-        LOG.warn("Cannot run JavaScript in the Markdown preview (${panel.javaClass.name})", ex)
-        false
+    /** One selection request: completed once, by the script's answer or, if it does not come, by the timeout. */
+    private class SelectionRequest(
+        private val pipe: BrowserPipe,
+        val replyTag: String,
+        private val document: Document,
+        private val onResult: (EditorSelection?) -> Unit,
+    ) : BrowserPipe.Handler {
+
+        private val completed = AtomicBoolean()
+
+        override fun processMessageReceived(data: String): Boolean {
+            // Called from the browser thread while the pipe iterates its subscribers: complete later, on the EDT.
+            ApplicationManager.getApplication().invokeLater { complete(data) }
+            return true
+        }
+
+        /** [message] is the script's answer, `null` on timeout. */
+        fun complete(message: String?) {
+            if (!completed.compareAndSet(false, true)) return
+            pipe.removeSubscription(replyTag, this)
+            if (message == null) LOG.warn("No answer from read-selection.js in the Markdown preview; copying the path only")
+            // An immutable snapshot of the text: readable without a read action.
+            onResult(message?.let { PreviewSelectionMapper.selection(document.immutableCharSequence, it) })
+        }
     }
 
     private companion object {
         val LOG = logger<MarkdownPreviewSelectionReader>()
-        const val MESSAGE_TAG_PREFIX = "dev.mateuszszafarz.intellijcontext.selection."
+        const val REPLY_TAG_PREFIX = "intellij-context/selection-"
+        const val REPLY_TIMEOUT_SECONDS = 2L
         val requests = AtomicLong()
-        val script: String by lazy {
-            MarkdownPreviewSelectionReader::class.java.getResource("read-selection.js")!!.readText()
-        }
     }
 }

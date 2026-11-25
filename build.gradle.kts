@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 plugins {
     id("java")
     id("org.jetbrains.kotlin.jvm") version "2.4.21"
@@ -20,7 +18,7 @@ dependencies {
     intellijPlatform {
         // -PlocalIdePath=<IDE installation directory> builds against an installed IDE instead of downloading one.
         val localIdePath = providers.gradleProperty("localIdePath").orNull
-        if (localIdePath != null) local(localIdePath) else intellijIdea("2025.1.1")
+        if (localIdePath != null) local(localIdePath) else intellijIdea("2026.2.1")
         bundledPlugin("org.intellij.plugins.markdown")
     }
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
@@ -31,7 +29,7 @@ dependencies {
 intellijPlatform {
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "251"
+            sinceBuild = "262"
         }
     }
     // No settings UI, so there is nothing to index; skipping it avoids starting an IDE during the build.
@@ -41,11 +39,7 @@ intellijPlatform {
 }
 
 kotlin {
-    jvmToolchain(21)
-    compilerOptions {
-        // The plugin uses the Kotlin stdlib bundled with the IDE; 2025.1 (since-build 251) ships Kotlin 2.1.
-        apiVersion = KotlinVersion.KOTLIN_2_1
-    }
+    jvmToolchain(25)
 }
 
 tasks {
