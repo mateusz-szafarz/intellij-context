@@ -2,7 +2,7 @@
 
 ## Project Context
 
-This is an IntelliJ IDEA plugin called **IntelliJ Context Copy**. It provides two editor actions for copying file paths with line references and quoted code selections to the clipboard.
+This is an IntelliJ IDEA plugin called **IntelliJ Context Copy**. It provides editor actions for copying file paths with line references and quoted code selections to the clipboard: two copy actions and their append variants, which add the entry to the clipboard text on a new line.
 
 The plugin is built with Kotlin on the IntelliJ Platform.
 
@@ -20,7 +20,8 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 ## Development Guidelines
 
 - Write idiomatic Kotlin, do not fall back to Java patterns.
-- Keep the codebase minimal. Two actions, one plugin.xml (plus the optional-dependency descriptor `intellij-context-markdown.xml` for the Markdown preview), minimal supporting code. No premature abstractions.
+- Keep the codebase minimal. Two actions plus their append variants (subclasses flipping `append` in `BaseEditorAction`), one plugin.xml (plus the optional-dependency descriptor `intellij-context-markdown.xml` for the Markdown preview), minimal supporting code. No premature abstractions.
+- Clipboard logic (append, duplicates, entry count, hint text) lives in `ClipboardUpdate` (pure, unit-tested); `BaseEditorAction` only reads and writes the clipboard and shows the hint. The clipboard text is the source of truth; do not add a plugin-side buffer of entries.
 - Markdown preview support lives in the `markdown` package and is loaded only with the Markdown plugin. Keep the mapping logic in `PreviewSelectionMapper` (pure, unit-tested); `read-selection.js` only reports raw positions. The script is added through the Markdown plugin's `browserPreviewExtensionProvider` extension point and talks to the IDE only over the preview's `BrowserPipe` — no reflection, no direct JCEF calls.
 - Use IntelliJ Platform APIs correctly — refer to the official IntelliJ Platform SDK docs via Context7 MCP when unsure about API usage.
 - All code and comments in English.
