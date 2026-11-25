@@ -17,10 +17,14 @@ abstract class BaseEditorAction : AnAction() {
     override fun update(e: AnActionEvent) {
         val editor = e.getData(CommonDataKeys.EDITOR)
         val virtualFile = e.getData(CommonDataKeys.VIRTUAL_FILE)
-        e.presentation.isEnabledAndVisible = editor != null && virtualFile != null
+        e.presentation.isEnabledAndVisible =
+            (editor != null && virtualFile != null) || PreviewSelectionReader.getInstance()?.isAvailable(e) == true
     }
 
     override fun actionPerformed(e: AnActionEvent) {
+        val previewReader = PreviewSelectionReader.getInstance()
+        if (previewReader != null && previewReader.read(e) { path, selection -> copy(format(path, selection)) }) return
+
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return
         val virtualFile = e.getData(CommonDataKeys.VIRTUAL_FILE) ?: return
 
@@ -34,11 +38,12 @@ abstract class BaseEditorAction : AnAction() {
             )
         } else null
 
-        val result = format(virtualFile.path, selection)
-        CopyPasteManager.getInstance().setContents(StringSelection(result))
+        copy(format(virtualFile.path, selection))
     }
 
     protected abstract fun format(path: String, selection: EditorSelection?): String
+
+    private fun copy(text: String) = CopyPasteManager.getInstance().setContents(StringSelection(text))
 
     private fun resolveEndLine(document: Document, selectionEnd: Int): Int {
         val lineZeroBased = document.getLineNumber(selectionEnd)

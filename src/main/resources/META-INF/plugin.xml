@@ -5,6 +5,8 @@
     <description>Copy file paths with line ranges and quoted selections to clipboard.</description>
 
     <depends>com.intellij.modules.platform</depends>
+    <!-- Selection in the Markdown preview; the plugin works without Markdown, only the preview support is missing. -->
+    <depends optional="true" config-file="intellij-context-markdown.xml">org.intellij.plugins.markdown</depends>
 
     <actions>
         <action id="dev.mateuszszafarz.intellijcontext.CopyPathWithLines"
