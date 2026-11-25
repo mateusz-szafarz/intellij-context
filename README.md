@@ -31,11 +31,20 @@ val result = someFunction()
 </file-excerpt>
 ```
 
+### Markdown preview
+
+Both actions also work in the Markdown preview. Text selected in the rendered preview is mapped back to the Markdown source, so the line range and the excerpt refer to the `.md` file:
+
+- the excerpt is the Markdown source of the selection, character-precise (`with **bold** and [a link](https://example.com)`);
+- a selection that covers a whole element or crosses its boundary keeps the element's markup (`**bold**`, `# Title`), a selection inside one element does not (`bold`, `Title`);
+- text that does not appear verbatim in the source (HTML entities such as `&amp;`, formulas, diagrams) is mapped to the boundaries of the enclosing element.
+
 ## Usage
 
 Both actions are available in:
 
 - **Right-click > Copy / Paste Special** context menu in the editor
+- keyboard shortcuts (or **Find Action**), also in the Markdown preview, whose right-click menu is the browser's and does not list IDE actions
 
 Custom keyboard shortcuts can be assigned via **Settings > Keymap** — search for "Copy Path with Line Range" or "Copy Path with Selection".
 
@@ -45,7 +54,7 @@ Custom keyboard shortcuts can be assigned via **Settings > Keymap** — search f
 
 **Minimum version:** 2025.1
 
-The plugin depends only on `com.intellij.modules.platform`, so it works across the entire JetBrains product line.
+The plugin requires only `com.intellij.modules.platform`, so it works across the entire JetBrains product line. Markdown preview support is an optional dependency on the bundled Markdown plugin; without it, the actions work in editors only.
 
 ## Building from source
 
@@ -56,6 +65,12 @@ The plugin depends only on `com.intellij.modules.platform`, so it works across t
 ```
 
 The plugin ZIP will be in `build/distributions/`.
+
+By default the build downloads IntelliJ IDEA 2025.1.1 to compile against. To build against an IDE that is already installed instead (no download), pass its installation directory:
+
+```bash
+./gradlew buildPlugin -PlocalIdePath=/path/to/intellij-idea
+```
 
 To run a sandboxed IDE instance with the plugin installed:
 

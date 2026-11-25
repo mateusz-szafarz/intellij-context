@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.mateuszszafarz"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -21,6 +21,7 @@ dependencies {
         // -PlocalIdePath=<IDE installation directory> builds against an installed IDE instead of downloading one.
         val localIdePath = providers.gradleProperty("localIdePath").orNull
         if (localIdePath != null) local(localIdePath) else intellijIdea("2025.1.1")
+        bundledPlugin("org.intellij.plugins.markdown")
     }
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

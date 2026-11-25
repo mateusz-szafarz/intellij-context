@@ -68,12 +68,25 @@ const result = someFunction();
 </file-excerpt>
 ```
 
+## Markdown Preview
+
+Both actions also work when the focus is in the rendered Markdown preview (preview-only or split layout), where there is no text editor selection:
+
+1. The path is the Markdown file's path.
+2. The selection made in the preview is mapped back to the Markdown source, character-precise, using the source ranges the preview attaches to rendered elements.
+3. Line numbers and the quoted text refer to the Markdown source (the quoted text is Markdown, not rendered text), with leading and trailing whitespace trimmed.
+4. A selection covering a whole element or crossing its boundary keeps the element's markup (`**bold**`, `# Title`); a selection strictly inside one element does not.
+5. Text that does not appear verbatim in the source (entities, formulas, diagrams) maps to the boundaries of the enclosing element.
+6. No selection, or a selection that cannot be mapped: path only.
+
+Markdown support is optional: without the Markdown plugin the actions work in editors only.
+
 ## Action Registration
 
 Both actions should be:
 - Available in the **Editor Context Menu** (right-click menu) inside the existing **"Copy / Paste Special"** submenu (`Copy.Paste.Special`), alongside built-in actions like "Copy Path/Reference" and "Copy Relative Path"
-- Assignable to keyboard shortcuts via IntelliJ's Keymap settings
-- Always enabled when a file is open in the editor
+- Assignable to keyboard shortcuts via IntelliJ's Keymap settings (the only way to invoke them in the Markdown preview, whose context menu is the browser's)
+- Always enabled when a file is open in the editor or in the Markdown preview
 
 ## Non-Goals
 

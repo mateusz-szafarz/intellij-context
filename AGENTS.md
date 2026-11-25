@@ -10,8 +10,8 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 
 - **Language**: Kotlin
 - **Build system**: Gradle with Kotlin DSL, using IntelliJ Platform Gradle Plugin
-- **Target**: IntelliJ Platform 2025.1+ (sinceBuild 251, Java 21)
-- **Testing**: JUnit 5 + IntelliJ test framework
+- **Target**: IntelliJ Platform 2025.1+ (sinceBuild 251, Java 21, Kotlin API version 2.1 — the stdlib bundled with 2025.1)
+- **Testing**: JUnit 5 unit tests of pure logic (no IntelliJ test framework, no IDE download)
 
 ## Key Documents
 
@@ -20,7 +20,8 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 ## Development Guidelines
 
 - Write idiomatic Kotlin, do not fall back to Java patterns.
-- Keep the codebase minimal. Two actions, one plugin.xml, minimal supporting code. No premature abstractions.
+- Keep the codebase minimal. Two actions, one plugin.xml (plus the optional-dependency descriptor `intellij-context-markdown.xml` for the Markdown preview), minimal supporting code. No premature abstractions.
+- Markdown preview support lives in the `markdown` package and is loaded only with the Markdown plugin. Keep the mapping logic in `PreviewSelectionMapper` (pure, unit-tested); `read-selection.js` only reports raw positions.
 - Use IntelliJ Platform APIs correctly — refer to the official IntelliJ Platform SDK docs via Context7 MCP when unsure about API usage.
 - All code and comments in English.
 - Line numbers in output are 1-based (matching IDE display).
@@ -28,3 +29,5 @@ The plugin is built with Kotlin on the IntelliJ Platform.
 ## Project Setup
 
 Use the IntelliJ Platform Gradle Plugin (`org.jetbrains.intellij.platform`) for the build configuration. The project should be buildable with `./gradlew buildPlugin` and runnable with `./gradlew runIde`.
+
+`-PlocalIdePath=<IDE installation directory>` builds against an installed IDE instead of downloading the platform; prefer it locally (disk space).

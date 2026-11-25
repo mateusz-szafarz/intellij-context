@@ -1,0 +1,7 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService
+                serviceInterface="dev.mateuszszafarz.intellijcontext.PreviewSelectionReader"
+                serviceImplementation="dev.mateuszszafarz.intellijcontext.markdown.MarkdownPreviewSelectionReader"/>
+    </extensions>
+</idea-plugin>
