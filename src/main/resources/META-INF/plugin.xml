@@ -2,7 +2,7 @@
     <id>dev.mateuszszafarz.intellij-context</id>
     <name>Context Copy</name>
     <vendor>Mateusz Szafarz Dev</vendor>
-    <description>Copy file paths with line ranges and quoted selections to clipboard.</description>
+    <description>Copy file paths with line ranges and quoted selections to clipboard, or append them to its text.</description>
 
     <depends>com.intellij.modules.platform</depends>
     <!-- Selection in the Markdown preview; the plugin works without Markdown, only the preview support is missing. -->
@@ -20,6 +20,20 @@
                 class="dev.mateuszszafarz.intellijcontext.CopyPathWithSelectionAction"
                 text="Copy Path with Selection"
                 description="Copy absolute file path with quoted selected text">
+            <add-to-group group-id="Copy.Paste.Special"/>
+        </action>
+
+        <action id="dev.mateuszszafarz.intellijcontext.AppendPathWithLines"
+                class="dev.mateuszszafarz.intellijcontext.AppendPathWithLinesAction"
+                text="Append Path with Line Range"
+                description="Append absolute file path with selected line range to the clipboard text">
+            <add-to-group group-id="Copy.Paste.Special"/>
+        </action>
+
+        <action id="dev.mateuszszafarz.intellijcontext.AppendPathWithSelection"
+                class="dev.mateuszszafarz.intellijcontext.AppendPathWithSelectionAction"
+                text="Append Path with Selection"
+                description="Append absolute file path with quoted selected text to the clipboard text">
             <add-to-group group-id="Copy.Paste.Special"/>
         </action>
     </actions>
