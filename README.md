@@ -1,6 +1,6 @@
 # Context Copy
 
-IntelliJ plugin that copies file paths with line ranges and quoted selections to the clipboard. Designed for developers who frequently share code references — in AI conversations, code reviews, issue trackers, or documentation.
+IntelliJ plugin that copies file paths with line ranges and quoted selections to the clipboard, or appends them to what is already there, so several references can be pasted at once. Designed for developers who frequently share code references — in AI conversations, code reviews, issue trackers, or documentation.
 
 ## Features
 
@@ -31,9 +31,32 @@ val result = someFunction()
 </file-excerpt>
 ```
 
+### Append Path with Line Range / Append Path with Selection
+
+Same output as the two copy actions, appended to the current clipboard text on a new line instead of replacing it. Start with a regular copy, then append further references; pasting gives all of them:
+
+```
+<file-excerpt path="/absolute/path/to/File.kt:22-24">
+val result = someFunction()
+    .map(transform)
+    .filter(isValid)
+</file-excerpt>
+<file-excerpt path="/absolute/path/to/Other.kt:10">
+fun isValid(x: Any?) = x != null
+</file-excerpt>
+```
+
+- An entry the clipboard already contains is not added again.
+- If something else was copied in between, the entry is appended to that text (the previous series is still in **Edit > Paste from History**).
+- With an empty clipboard, appending is the same as copying.
+
+### Confirmation
+
+Each action shows a short hint that disappears after a moment or on any key: `Copied to clipboard`, `Appended to clipboard: 3 entries`, `Appended to existing clipboard text` (the clipboard held something not copied by the plugin), or `Already in clipboard`.
+
 ### Markdown preview
 
-Both actions also work in the Markdown preview. Text selected in the rendered preview is mapped back to the Markdown source, so the line range and the excerpt refer to the `.md` file:
+All actions also work in the Markdown preview. Text selected in the rendered preview is mapped back to the Markdown source, so the line range and the excerpt refer to the `.md` file:
 
 - the excerpt is the Markdown source of the selection, character-precise (`with **bold** and [a link](https://example.com)`);
 - a selection that covers a whole element or crosses its boundary keeps the element's markup (`**bold**`, `# Title`), a selection inside one element does not (`bold`, `Title`);
@@ -42,12 +65,12 @@ Both actions also work in the Markdown preview. Text selected in the rendered pr
 
 ## Usage
 
-Both actions are available in:
+All actions are available in:
 
 - **Right-click > Copy / Paste Special** context menu in the editor
 - keyboard shortcuts (or **Find Action**), also in the Markdown preview, whose right-click menu is the browser's and does not list IDE actions
 
-Custom keyboard shortcuts can be assigned via **Settings > Keymap** — search for "Copy Path with Line Range" or "Copy Path with Selection".
+The actions have no default shortcuts. Assign them via **Settings > Keymap** — search for "Copy Path with" or "Append Path with"; each action can have its own shortcut.
 
 ## Compatibility
 
@@ -87,7 +110,7 @@ To run a sandboxed IDE instance with the plugin installed (`-PlocalIdePath` work
 
 ## Alternatives
 
-- **[Copy Selection Context](https://plugins.jetbrains.com/plugin/30262-copy-selection-context)** — a more feature-rich JetBrains Marketplace plugin with template-based formatting, copy history, and GitHub/GitLab permalink support. Context Copy is a lightweight alternative focused on two quick actions with no configuration needed.
+- **[Copy Selection Context](https://plugins.jetbrains.com/plugin/30262-copy-selection-context)** — a more feature-rich JetBrains Marketplace plugin with template-based formatting, copy history, and GitHub/GitLab permalink support. Context Copy is a lightweight alternative focused on a few quick actions with no configuration needed.
 
 ## License
 

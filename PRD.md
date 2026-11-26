@@ -2,7 +2,7 @@
 
 ## Overview
 
-An IntelliJ IDEA plugin that provides two editor actions for copying file context to the clipboard. Designed for developers who frequently share code references — in code reviews, AI conversations, issue trackers, or documentation.
+An IntelliJ IDEA plugin that provides editor actions for copying file context to the clipboard, or appending it to the clipboard text to collect several references in one paste. Designed for developers who frequently share code references — in code reviews, AI conversations, issue trackers, or documentation.
 
 **Plugin ID**: `dev.mateuszszafarz.intellij-context`
 **Language**: Kotlin
@@ -68,9 +68,53 @@ const result = someFunction();
 </file-excerpt>
 ```
 
+### Actions 3 and 4: Append Path with Line Range, Append Path with Selection
+
+**Trigger**: Editor context menu + keyboard shortcut. Separate actions, so each can have its own shortcut.
+
+**Behavior**:
+1. Format the entry exactly like the matching copy action (Action 1 or Action 2).
+2. Read the current clipboard text and append the entry on a new line (`\n`). The existing text is not changed.
+3. Empty or non-text clipboard: the entry alone, as if copied. Clipboard text already ending with a newline: no second newline.
+4. If the clipboard already contains the entry as whole lines (for example after a double press), nothing changes.
+5. Entries stay in the order they were appended, with no wrapper around them.
+6. A new series starts with any regular copy (one of the copy actions, or Ctrl+C). If something else was copied between appends, the entry is appended to that text; the previous series stays in the IDE clipboard history (Paste from History).
+
+Copy Path with Selection followed by Append Path with Selection:
+```
+<file-excerpt path="/absolute/path/to/A.kt:22-24">
+const result = someFunction()
+  .map(transform)
+  .filter(isValid);
+</file-excerpt>
+<file-excerpt path="/absolute/path/to/B.kt:10">
+export const isValid = (x) => x != null;
+</file-excerpt>
+```
+
+Copy Path with Line Range followed by two Append Path with Line Range:
+```
+/absolute/path/to/A.kt:22-24
+/absolute/path/to/B.kt:10
+/absolute/path/to/C.kt
+```
+
+## Confirmation
+
+Every action shows a short hint, near the caret in the editor and over the preview in the Markdown preview. It disappears after 2.5 seconds or on any key and leaves no entry in the Notifications tool window.
+
+| Situation | Hint |
+|---|---|
+| Copy, or append to an empty clipboard | `Copied to clipboard` |
+| Append continuing the series the plugin wrote | `Appended to clipboard: N entries` |
+| Append to text copied elsewhere (or before an IDE restart) | `Appended to existing clipboard text` |
+| Entry already in the clipboard | `Already in clipboard` |
+
+To count entries, the plugin remembers only the last text it wrote and the number of entries in it. This affects the hint, never the clipboard contents.
+
 ## Markdown Preview
 
-Both actions also work when the focus is in the rendered Markdown preview (preview-only or split layout), where there is no text editor selection:
+All actions also work when the focus is in the rendered Markdown preview (preview-only or split layout), where there is no text editor selection:
 
 1. The path is the Markdown file's path.
 2. The selection made in the preview is mapped back to the Markdown source, character-precise, using the source ranges the preview attaches to rendered elements.
@@ -78,12 +122,13 @@ Both actions also work when the focus is in the rendered Markdown preview (previ
 4. A selection covering a whole element or crossing its boundary keeps the element's markup (`**bold**`, `# Title`); a selection strictly inside one element does not.
 5. Text that does not appear verbatim in the source (entities, formulas, diagrams) maps to the nearest text that does, at worst to the boundaries of the enclosing element.
 6. No selection, a selection that cannot be mapped, or no answer from the preview within 2 seconds: path only.
+7. The append actions read the clipboard when the preview answers, not when invoked, so quick consecutive appends are all kept.
 
 Markdown support is optional: without the Markdown plugin the actions work in editors only.
 
 ## Action Registration
 
-Both actions should be:
+All actions should be:
 - Available in the **Editor Context Menu** (right-click menu) inside the existing **"Copy / Paste Special"** submenu (`Copy.Paste.Special`), alongside built-in actions like "Copy Path/Reference" and "Copy Relative Path"
 - Assignable to keyboard shortcuts via IntelliJ's Keymap settings (in the Markdown preview, whose context menu is the browser's, only shortcuts and Find Action can invoke them)
 - Always enabled when a file is open in the editor or in the Markdown preview
@@ -93,13 +138,16 @@ Both actions should be:
 - No settings UI or configuration panel in v1.
 - No VCS integration (branch names, commit hashes, etc.).
 - No remote URL generation (GitHub/GitLab links).
-- No notification/toast after copying — the action should be silent.
+- No balloon notifications or Notifications tool window entries; the transient hint is the only confirmation.
+- No plugin-side buffer of collected entries: the clipboard text is the only source of what has been collected.
 
 ## Technical Notes
 
 - Use `AnAction` subclasses registered in `plugin.xml`.
 - Use `Editor` API to access selection model, document, and line numbers.
 - Use `VirtualFile.path` for absolute file paths.
-- Use `CopyPasteManager` to write to the system clipboard.
+- Use `CopyPasteManager` to read and write the system clipboard.
+- The clipboard update (append, duplicates, entry count, hint text) is pure logic in `ClipboardUpdate`, covered by JUnit tests.
+- The hint is `HintManager.showHint` with `HintUtil.createInformationLabel`, at `JBPopupFactory.guessBestPopupLocation(dataContext)` resolved when the action is invoked.
 - Line numbers in output should be **1-based** (human-readable), matching what the IDE displays.
 - Markdown preview: `read-selection.js` is added to the preview through the Markdown plugin's `browserPreviewExtensionProvider` extension point; the action asks it for the selection over the preview's `BrowserPipe`. Source positions come from the `md-src-pos` attributes of the rendered HTML. No reflection, no direct JCEF calls.
