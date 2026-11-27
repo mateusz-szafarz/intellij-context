@@ -109,6 +109,8 @@ Every action shows a short hint, near the caret in the editor and over the previ
 | Append continuing the series the plugin wrote | `Appended to clipboard: N entries` |
 | Append to text copied elsewhere (or before an IDE restart) | `Appended to existing clipboard text` |
 | Entry already in the clipboard | `Already in clipboard` |
+| Diff viewer: selection with both deleted and added lines (nothing copied) | `Selection spans both versions` |
+| Diff viewer: version that is neither a file on disk nor a VCS revision (nothing copied) | `Unknown file version` |
 
 To count entries, the plugin remembers only the last text it wrote and the number of entries in it. This affects the hint, never the clipboard contents.
 
@@ -126,17 +128,42 @@ All actions also work when the focus is in the rendered Markdown preview (previe
 
 Markdown support is optional: without the Markdown plugin the actions work in editors only.
 
+## Diff Viewer
+
+All actions also work in the editors of the diff viewer (side-by-side, unified, and one-sided for added or deleted files), in an editor tab, in a separate window, or in the Commit tool window preview. The diff editors do not show the file on disk directly, so the path and lines are resolved per version:
+
+1. **The file on disk** (the current side of a local changes diff): the regular output, with the file's path and line numbers.
+2. **A historical version** (the old side, or both sides when comparing two revisions): line numbers refer to that version, the path is the file's path in that revision, and the revision (full commit hash) is marked:
+
+Path with lines:
+```
+/absolute/path/to/file.kt:22-48 (revision 3f9c2e1a7b4d5e6f8091a2b3c4d5e6f708192a3b)
+```
+
+Excerpt, with its own tag so it is not mistaken for the file on disk:
+```
+<file-revision-excerpt path="/absolute/path/to/file.kt:22-24" revision="3f9c2e1a7b4d5e6f8091a2b3c4d5e6f708192a3b">
+const result = someFunction()
+  .map(transform)
+  .filter(isValid);
+</file-revision-excerpt>
+```
+
+3. **Unified view**, where deleted, added and unchanged lines are interleaved in one document: the selection belongs to the version holding all its lines. Added and unchanged lines (or unchanged only) map to the new version, deleted and unchanged lines to the old version. With no selection, the caret line decides.
+4. A selection with both deleted and added lines is refused: the clipboard is not changed and the hint says `Selection spans both versions`.
+5. A version that is neither a file on disk nor a VCS revision (for example some Local History or clipboard comparisons) is refused with the hint `Unknown file version`.
+
 ## Action Registration
 
 All actions should be:
 - Available in the **Editor Context Menu** (right-click menu) inside the existing **"Copy / Paste Special"** submenu (`Copy.Paste.Special`), alongside built-in actions like "Copy Path/Reference" and "Copy Relative Path"
 - Assignable to keyboard shortcuts via IntelliJ's Keymap settings (in the Markdown preview, whose context menu is the browser's, only shortcuts and Find Action can invoke them)
-- Always enabled when a file is open in the editor or in the Markdown preview
+- Always enabled when a file is open in the editor, a diff viewer, or the Markdown preview
 
 ## Non-Goals
 
 - No settings UI or configuration panel in v1.
-- No VCS integration (branch names, commit hashes, etc.).
+- No VCS integration beyond marking the revision of a historical version in the diff viewer (no branch names, no blame).
 - No remote URL generation (GitHub/GitLab links).
 - No balloon notifications or Notifications tool window entries; the transient hint is the only confirmation.
 - No plugin-side buffer of collected entries: the clipboard text is the only source of what has been collected.
@@ -150,4 +177,5 @@ All actions should be:
 - The clipboard update (append, duplicates, entry count, hint text) is pure logic in `ClipboardUpdate`, covered by JUnit tests.
 - The hint is `HintManager.showHint` with `HintUtil.createInformationLabel`, at `JBPopupFactory.guessBestPopupLocation(dataContext)` resolved when the action is invoked.
 - Line numbers in output should be **1-based** (human-readable), matching what the IDE displays.
+- Diff viewer: the viewer comes from `DiffDataKeys.DIFF_VIEWER`. Unified lines are mapped to each version with `UnifiedDiffViewer.transferLineFromOnesideStrict`, and the choice of version is pure logic in `UnifiedSelectionMapper`, covered by JUnit tests. A historical version is recognized by `DiffVcsDataKeys.REVISION_INFO` on the diff content (path and revision number), the file on disk by the content's document belonging to a local file. This needs the `com.intellij.modules.vcs` dependency.
 - Markdown preview: `read-selection.js` is added to the preview through the Markdown plugin's `browserPreviewExtensionProvider` extension point; the action asks it for the selection over the preview's `BrowserPipe`. Source positions come from the `md-src-pos` attributes of the rendered HTML. No reflection, no direct JCEF calls.
