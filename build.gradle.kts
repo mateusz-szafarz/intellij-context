@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "dev.mateuszszafarz"
-version = "0.3.0"
+version = "0.4.0"
 
 repositories {
     mavenCentral()
@@ -20,6 +20,8 @@ dependencies {
         val localIdePath = providers.gradleProperty("localIdePath").orNull
         if (localIdePath != null) local(localIdePath) else intellijIdea("2026.2.1")
         bundledPlugin("org.intellij.plugins.markdown")
+        // DiffVcsDataKeys (revision info of diff contents) lives in this module, not on the default classpath.
+        bundledModule("intellij.platform.vcs.impl")
     }
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

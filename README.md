@@ -63,6 +63,27 @@ All actions also work in the Markdown preview. Text selected in the rendered pre
 - text that does not appear verbatim in the source (HTML entities such as `&amp;`, formulas, diagrams) is mapped to the nearest text that does, at worst to the boundaries of the enclosing element;
 - with no selection, or when the preview does not answer within 2 seconds, only the path is copied.
 
+### Diff viewer
+
+All actions also work in the diff viewer (side-by-side and unified, also in the Commit tool window preview). The path always points to the real file, never to the diff tab, and line numbers refer to the version the selection comes from:
+
+- the file on disk (the current side of a local changes diff): the regular output;
+- a historical version (the old side, or a diff of two commits): line numbers of that version, the revision is marked, and the excerpt has its own tag:
+
+```
+/absolute/path/to/File.kt:22-24 (revision 3f9c2e1a7b4d5e6f8091a2b3c4d5e6f708192a3b)
+```
+
+```
+<file-revision-excerpt path="/absolute/path/to/File.kt:22-24" revision="3f9c2e1a7b4d5e6f8091a2b3c4d5e6f708192a3b">
+val result = someFunction()
+    .map(transform)
+    .filter(isValid)
+</file-revision-excerpt>
+```
+
+In the unified view, deleted and unchanged lines come from the old version, added and unchanged lines from the new one. A selection with both deleted and added lines is not copied (hint: `Selection spans both versions`), and neither is a version that is not a file on disk or a VCS revision (`Unknown file version`).
+
 ## Usage
 
 All actions are available in:
@@ -78,7 +99,7 @@ The actions have no default shortcuts. Assign them via **Settings > Keymap** —
 
 **Minimum version:** 2026.2
 
-The plugin requires only `com.intellij.modules.platform`, so it works across the entire JetBrains product line. Markdown preview support is an optional dependency on the bundled Markdown plugin; without it, the actions work in editors only.
+The plugin requires only `com.intellij.modules.platform` and `com.intellij.modules.vcs`, so it works across the entire JetBrains product line. Markdown preview support is an optional dependency on the bundled Markdown plugin; without it, the actions work in editors only.
 
 ## Building from source
 

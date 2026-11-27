@@ -2,9 +2,11 @@
     <id>dev.mateuszszafarz.intellij-context</id>
     <name>Context Copy</name>
     <vendor>Mateusz Szafarz Dev</vendor>
-    <description>Copy file paths with line ranges and quoted selections to clipboard, or append them to its text.</description>
+    <description>Copy file paths with line ranges and quoted selections to clipboard, or append them to its text. Works in editors, diff viewers and the Markdown preview.</description>
 
     <depends>com.intellij.modules.platform</depends>
+    <!-- Revision info of diff contents (DiffVcsDataKeys); present in every JetBrains IDE. -->
+    <depends>com.intellij.modules.vcs</depends>
     <!-- Selection in the Markdown preview; the plugin works without Markdown, only the preview support is missing. -->
     <depends optional="true" config-file="intellij-context-markdown.xml">org.intellij.plugins.markdown</depends>
 
